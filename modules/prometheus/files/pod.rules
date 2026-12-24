@@ -1,0 +1,11 @@
+groups:
+- name: kubernetes pod failures
+  rules:
+  - alert: kubernetes pod failures
+    expr: up == 0
+    for: 5m
+    labels:
+      severity: warning
+    annotations:
+      summary: "Pod {{ $labels.kubernetes_pod_name }} down"
+      description: "{{ $labels.kubernetes_pod_name }} of namespace {{ $labels.kubernetes_namespace }} has been down for more than 5 minutes."

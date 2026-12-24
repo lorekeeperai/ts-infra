@@ -1,0 +1,22 @@
+# Backend settings for `terraform init -backend-config=backend.hcl`.
+#
+# Copy this file to `backend.hcl` (gitignored) and fill in the values. The state key is not
+# here: it is literal in versions.tf so a sibling root module can read this state through
+# `terraform_remote_state`.
+
+# S3 bucket that holds the state. Create it before `terraform init`, with versioning on.
+bucket = "<your-tfstate-bucket>"
+
+# AWS region the bucket lives in.
+region = "<aws-region>"
+
+# Encrypt the state object at rest.
+encrypt = true
+
+# Named AWS profile from ~/.aws/config. Leave commented to use the default credential chain.
+# profile = "<aws-profile>"
+
+# State locking. `use_lockfile` is S3-native locking (Terraform >= 1.10); on older
+# versions use a DynamoDB table instead.
+# use_lockfile   = true
+# dynamodb_table = "<lock-table>"

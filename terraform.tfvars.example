@@ -1,0 +1,55 @@
+# Variable values for this checkout. Copy to `terraform.tfvars` (gitignored); Terraform loads
+# that file automatically on every plan and apply. Every variable has a default in
+# variables.tf, so set only what differs for your cluster. The two deployment profiles,
+# all.tfvars and quickstart.tfvars, layer on top with `-var-file=`.
+
+# --- cluster -----------------------------------------------------------------------------
+
+# kubeconfig the kubernetes and helm providers use.
+kubeconfig = "~/.kube/config"
+
+# kubeconfig context to use. Leave commented to take the current context.
+# kube_context = "<kube-context>"
+
+# Namespace for every train-ticket workload (make deploy Namespace=...).
+namespace = "train-ticket"
+
+# Registry/org the service images are pulled from (Makefile Repo=). Set to a mirror if your
+# cluster cannot reach Docker Hub.
+image_registry = "codewisdom"
+
+# Replicas per service Deployment; upstream runs one of each.
+replicas = 1
+
+# --- deploy.sh flags -----------------------------------------------------------------------
+
+independent_db       = true         # --independent-db: one MySQL cluster per service
+with_monitoring      = true         # --with-monitoring: Prometheus, Alertmanager, Grafana, ...
+tracing              = "skywalking" # --with-tracing: "skywalking", "jaeger" or "none"
+with_logging         = false        # EFK stack
+with_istio           = false        # Istio Gateway + VirtualService front door
+with_fault_injection = false        # voucher-service v2 fault-injection experiment
+
+# --- credentials (required) --------------------------------------------------------------
+# None of the four passwords has a default. `terraform plan` prompts for any that is missing
+# and fails under -input=false. They are declared `sensitive` and do not appear in plan
+# output. To reproduce upstream's demo deployment, take the values from upstream's
+# hack/deploy/utils.sh and the vendored charts' values.yaml at the pinned commit.
+
+mysql_user                 = "ts"
+mysql_password             = "<mysql-password>"
+mysql_replication_password = "<mysql-replication-password>"
+mysql_database             = "ts"
+
+nacos_db_user     = "nacos"
+nacos_db_password = "<nacos-db-password>"
+nacos_db_name     = "nacos"
+
+# Management API of the rabbitmq release, as reachable from where terraform runs
+# (kubectl port-forward svc/rabbitmq 15672 gives the default).
+rabbitmq_management_endpoint = "http://localhost:15672"
+rabbitmq_username            = "<rabbitmq-username>"
+rabbitmq_password            = "<rabbitmq-password>"
+
+# Init-container image that copies the SkyWalking Java agent into each pod.
+skywalking_agent_image = "apache/skywalking-java-agent:8.8.0-alpine"
